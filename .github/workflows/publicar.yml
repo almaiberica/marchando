@@ -1,0 +1,49 @@
+# Descarga el código privado de la web, la genera y la publica en GitHub Pages.
+# Se lanza cuando el repositorio privado avisa (cambia .publicacion) o a mano.
+name: Publicar la web
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      - name: Descargar el código privado
+        uses: actions/checkout@v4
+        with:
+          repository: almaiberica/marchando-web
+          ssh-key: ${{ secrets.SOURCE_KEY }}
+          path: codigo
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Generar la web
+        working-directory: codigo
+        run: node build.mjs > /dev/null
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: codigo/dist
+
+      - name: Publicar
+        id: despliegue
+        uses: actions/deploy-pages@v4
