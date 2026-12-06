@@ -34,15 +34,19 @@ jobs:
         with:
           node-version: 20
 
-      - name: Generar la web
+      # La web de verdad está en marchandoweb.es (servida desde la torre). Aquí solo se publican
+      # páginas que redirigen cada dirección antigua a la misma página del dominio.
+      - name: Generar las redirecciones al dominio
         working-directory: codigo
-        run: node build.mjs > /dev/null
+        run: |
+          node build.mjs > /dev/null
+          node redireccion.mjs
 
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: codigo/dist
+          path: codigo/dist-redireccion
 
       - name: Publicar
         id: despliegue
